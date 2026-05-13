@@ -1,24 +1,128 @@
+"use client";
+
+import { useState } from "react";
 import { AuditLogCard } from "@/components/AuditLogCard";
 import { KycDemoForm } from "@/components/KycDemoForm";
 import { KycStatusCard } from "@/components/KycStatusCard";
+import {
+  getAuditLog,
+  getKycStatus,
+  startKyc,
+  type AuditLogResponse,
+  type KycStartResponse,
+  type KycStatusResponse,
+  type StartKycPayload,
+} from "@/lib/api";
 
 export default function Home() {
+  const [startResponse, setStartResponse] = useState<KycStartResponse | null>(
+    null,
+  );
+  const [statusResponse, setStatusResponse] = useState<KycStatusResponse | null>(
+    null,
+  );
+  const [auditLog, setAuditLog] = useState<AuditLogResponse | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [auditError, setAuditError] = useState<string | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
+  const [isLoadingAudit, setIsLoadingAudit] = useState(false);
+
+  const verificationId =
+    statusResponse?.verification_id ?? startResponse?.verification_id ?? null;
+  const reasoningLogId = startResponse?.reasoning_log_id ?? null;
+
+  async function handleStartKyc(payload: StartKycPayload) {
+    setIsStarting(true);
+    setStartError(null);
+    setStatusError(null);
+    setAuditError(null);
+    setStatusResponse(null);
+    setAuditLog(null);
+
+    try {
+      const response = await startKyc(payload);
+      setStartResponse(response);
+    } catch (error) {
+      setStartError(readError(error));
+    } finally {
+      setIsStarting(false);
+    }
+  }
+
+  async function handleCheckLatestResult() {
+    if (!verificationId) {
+      return;
+    }
+
+    setIsCheckingStatus(true);
+    setStatusError(null);
+
+    try {
+      const response = await getKycStatus(verificationId);
+      setStatusResponse(response);
+    } catch (error) {
+      setStatusError(readError(error));
+    } finally {
+      setIsCheckingStatus(false);
+    }
+  }
+
+  async function handleViewAuditLog() {
+    if (!reasoningLogId) {
+      return;
+    }
+
+    setIsLoadingAudit(true);
+    setAuditError(null);
+
+    try {
+      const response = await getAuditLog(reasoningLogId);
+      setAuditLog(response);
+    } catch (error) {
+      setAuditError(readError(error));
+    } finally {
+      setIsLoadingAudit(false);
+    }
+  }
+
   return (
     <main className="page-shell">
       <section className="intro">
         <p className="eyebrow">Vela Phase 1 MCP</p>
         <h1>Customer KYC demo</h1>
         <p>
-          Placeholder customer app shell. Business logic will be wired to the
-          FastAPI backend in the next step.
+          Start a hosted KYC session, open the returned verification URL, then
+          check the latest result and audit trail from the customer agent.
         </p>
       </section>
 
       <div className="demo-grid">
-        <KycDemoForm />
-        <KycStatusCard />
-        <AuditLogCard />
+        <KycDemoForm
+          error={startError}
+          isLoading={isStarting}
+          onStart={handleStartKyc}
+        />
+        <KycStatusCard
+          error={statusError}
+          isLoading={isCheckingStatus}
+          onCheckLatest={handleCheckLatestResult}
+          startResponse={startResponse}
+          statusResponse={statusResponse}
+        />
+        <AuditLogCard
+          auditLog={auditLog}
+          error={auditError}
+          isLoading={isLoadingAudit}
+          onViewAuditLog={handleViewAuditLog}
+          reasoningLogId={reasoningLogId}
+        />
       </div>
     </main>
   );
+}
+
+function readError(error: unknown): string {
+  return error instanceof Error ? error.message : "Request failed";
 }

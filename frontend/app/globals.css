@@ -116,11 +116,62 @@ input {
   border: 1px solid var(--accent);
   border-radius: 6px;
   color: #ffffff;
-  cursor: not-allowed;
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
   padding: 10px 12px;
+  text-decoration: none;
 }
 
 .button.secondary {
   background: #ffffff;
   color: var(--accent);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.result-list {
+  display: grid;
+  gap: 8px 12px;
+  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
+  margin: 0;
+}
+
+.result-list dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.result-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.json-block {
+  background: #101828;
+  border-radius: 6px;
+  color: #eef4ff;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px;
+  white-space: pre-wrap;
+}
+
+.error-text {
+  color: #b42318;
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+
+.muted-text {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
 }

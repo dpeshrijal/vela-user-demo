@@ -37,6 +37,27 @@ curl -X POST http://localhost:8000/kyc/start \
   -d '{"user_id":"customer_123","jurisdiction":"US"}'
 ```
 
+## Run the full demo
+
+Start the backend:
+
+```bash
+cd agent-backend
+source .venv/bin/activate
+uvicorn app.main:app --reload
+```
+
+Start the frontend in another terminal:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Open `http://localhost:3000`, submit `customer_123` and `US`, open the returned
+verification URL, then use the result and audit buttons after completing hosted
+KYC.
+
 ## Environment
 
 Copy `.env.example` to `.env` when implementation begins and adjust values as

@@ -89,13 +89,33 @@ export default function Home() {
 
   return (
     <main className="page-shell">
-      <section className="intro">
-        <p className="eyebrow">Vela Phase 1 MCP</p>
-        <h1>Customer KYC demo</h1>
+      <section className="hero-section">
+        <p className="eyebrow">VELA PHASE 1 MCP</p>
+        <h1>Agentic KYC Orchestration Demo</h1>
         <p>
-          Start a hosted KYC session, open the returned verification URL, then
-          check the latest result and audit trail from the customer agent.
+          A customer-side payment agent starts KYC through Vela&apos;s MCP
+          server, receives a hosted Didit verification URL, polls the latest
+          result, and retrieves the audit trail.
         </p>
+      </section>
+
+      <section className="flow-strip" aria-label="KYC orchestration flow">
+        {[
+          "Customer UI",
+          "Python Agent Backend",
+          "Vela MCP Server",
+          "Didit",
+          "Policy + Audit",
+        ].map((step, index, steps) => (
+          <div className="flow-item" key={step}>
+            <span>{step}</span>
+            {index < steps.length - 1 ? (
+              <span aria-hidden="true" className="flow-arrow">
+                →
+              </span>
+            ) : null}
+          </div>
+        ))}
       </section>
 
       <div className="demo-grid">
@@ -119,6 +139,21 @@ export default function Home() {
           reasoningLogId={reasoningLogId}
         />
       </div>
+
+      <section className="behind-scenes" aria-labelledby="behind-scenes-title">
+        <div>
+          <p className="section-kicker">Behind the scenes</p>
+          <h2 id="behind-scenes-title">What happens in the demo flow</h2>
+        </div>
+        <ol className="steps-list">
+          <li>UI asks the customer agent to start KYC.</li>
+          <li>Customer agent calls Vela MCP tool.</li>
+          <li>Vela creates a Didit hosted session.</li>
+          <li>End-user completes KYC on Didit.</li>
+          <li>Customer agent checks latest result through Vela MCP.</li>
+          <li>Vela returns normalized result, policy decision, and audit log.</li>
+        </ol>
+      </section>
     </main>
   );
 }

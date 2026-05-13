@@ -34,24 +34,36 @@ export function KycStatusCard({
 
   return (
     <section className="panel" aria-labelledby="kyc-status-title">
-      <h2 id="kyc-status-title">Latest KYC result</h2>
+      <div className="panel-heading">
+        <p className="panel-kicker">Didit + Policy Decision</p>
+        <h2 id="kyc-status-title">KYC Session</h2>
+      </div>
+
+      <div className="badge-row">
+        <StatusBadge label="Result" value={result ?? "pending"} />
+        <StatusBadge label="Policy" value={policyResult ?? "pending"} />
+      </div>
+
       <dl className="result-list">
-        <ResultRow label="result" value={result} />
-        <ResultRow label="policy_result" value={policyResult} />
-        <ResultRow label="vendor_status" value={vendorStatus} />
-        <ResultRow label="verification_id" value={verificationId} />
-        <ResultRow label="reasoning_log_id" value={reasoningLogId} />
-        <ResultRow label="verification_url" value={verificationUrl} />
+        <ResultRow label="Vendor status" value={vendorStatus} />
+        <ResultRow label="Verification ID" value={verificationId} />
+        <ResultRow label="Reasoning log ID" value={reasoningLogId} />
       </dl>
+
+      <div className="url-box">
+        <span>Verification URL</span>
+        <p>{verificationUrl || "Start KYC to generate a hosted Didit link."}</p>
+      </div>
+
       <div className="button-row">
         {verificationUrl ? (
           <a
-            className="button secondary"
+            className="button"
             href={verificationUrl}
             rel="noreferrer"
             target="_blank"
           >
-            Open verification URL
+            Open Didit Verification
           </a>
         ) : null}
         <button
@@ -65,6 +77,23 @@ export function KycStatusCard({
       </div>
       {error ? <p className="error-text">{error}</p> : null}
     </section>
+  );
+}
+
+function StatusBadge({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | null | undefined;
+}) {
+  const displayValue = value || "pending";
+
+  return (
+    <div className={`status-badge ${getStatusTone(displayValue)}`}>
+      <span>{label}</span>
+      <strong>{displayValue}</strong>
+    </div>
   );
 }
 
@@ -107,4 +136,35 @@ function readDisplayValue(
   }
 
   return JSON.stringify(value);
+}
+
+function getStatusTone(value: string): string {
+  const normalized = value.toLowerCase();
+
+  if (
+    normalized.includes("approved") ||
+    normalized.includes("allowed") ||
+    normalized.includes("pass")
+  ) {
+    return "status-good";
+  }
+
+  if (
+    normalized.includes("rejected") ||
+    normalized.includes("blocked") ||
+    normalized.includes("fail") ||
+    normalized.includes("denied")
+  ) {
+    return "status-bad";
+  }
+
+  if (
+    normalized.includes("review") ||
+    normalized.includes("pending") ||
+    normalized.includes("manual")
+  ) {
+    return "status-watch";
+  }
+
+  return "status-neutral";
 }

@@ -23,7 +23,10 @@ export function KycDemoForm({ error, isLoading, onStart }: KycDemoFormProps) {
 
   return (
     <section className="panel" aria-labelledby="kyc-demo-form-title">
-      <h2 id="kyc-demo-form-title">Start KYC</h2>
+      <div className="panel-heading">
+        <p className="panel-kicker">Customer Agent</p>
+        <h2 id="kyc-demo-form-title">Start KYC</h2>
+      </div>
       <form className="form-stack" onSubmit={handleSubmit}>
         <div className="field">
           <label htmlFor="user-id">User ID</label>
@@ -49,9 +52,13 @@ export function KycDemoForm({ error, isLoading, onStart }: KycDemoFormProps) {
         </div>
         <div className="button-row">
           <button className="button" disabled={isLoading} type="submit">
-            {isLoading ? "Starting..." : "Start KYC"}
+            {isLoading ? "Starting session..." : "Start KYC Session"}
           </button>
         </div>
+        <p className="helper-text">
+          This calls the customer agent backend, which calls Vela&apos;s MCP
+          tool: <code>vela_compliance_verify_identity</code>.
+        </p>
         {error ? <p className="error-text">{error}</p> : null}
       </form>
     </section>

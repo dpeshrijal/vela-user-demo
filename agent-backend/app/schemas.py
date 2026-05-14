@@ -32,6 +32,7 @@ AgentIntent = Literal[
     "start_payment",
     "check_kyc_status",
     "show_audit",
+    "show_verification_link",
     "unknown",
 ]
 
@@ -68,9 +69,11 @@ class AgentChatRequest(BaseModel):
     message: str = Field(min_length=1)
     user_id: str = Field(min_length=1)
     jurisdiction: str = Field(min_length=1)
+    verification_url: str | None = None
     verification_id: str | None = None
     reasoning_log_id: str | None = None
     amount: float | None = None
+    currency: str | None = None
     recipient: str | None = None
 
     @field_validator("amount")
@@ -85,6 +88,9 @@ class AgentChatResponse(BaseModel):
     reply: str
     intent: AgentIntent
     requires_kyc: bool
+    amount: float | None = None
+    currency: str | None = None
+    recipient: str | None = None
     verification_url: str | None = None
     verification_id: str | None = None
     reasoning_log_id: str | None = None

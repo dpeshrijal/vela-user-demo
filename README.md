@@ -2,9 +2,9 @@
 
 Barebone customer-side demo app for the Vela Phase 1 MCP server.
 
-This repository contains only the demo customer app skeleton:
+This repository contains only the demo customer app:
 
-- `frontend/`: Next.js UI
+- `frontend/`: Next.js AI payment agent chat UI
 - `agent-backend/`: Python FastAPI backend representing the customer's payment agent
 
 The backend represents the customer's payment/compliance agent. Its KYC routes
@@ -52,6 +52,24 @@ The expected response includes a plain-English reply, `intent:
 `mock_payment_status: "blocked_until_kyc_approved"`. The AI agent never calls
 Didit directly and never executes a real payment.
 
+## Frontend AI agent demo
+
+The homepage is a single AI Payment Agent conversation surface. The chat calls
+only the FastAPI backend at `NEXT_PUBLIC_AGENT_BACKEND_URL`.
+
+1. Start the backend with `GOOGLE_API_KEY` configured.
+2. Start the frontend with `npm run dev`.
+3. Open `http://localhost:3000`.
+4. Send `Send $100 to Ram`.
+5. Use `Complete KYC` to open the hosted Didit verification.
+6. Ask `Where is the link?` to recall the same hosted verification link.
+7. Ask `What is my KYC status?`.
+8. Ask `Why was this decision made?`.
+
+The chat keeps the latest `verification_url`, `verification_id`,
+`reasoning_log_id`, amount, recipient, and mock payment status locally and sends
+the relevant context back to `/agent/chat` for follow-ups.
+
 ## Run the full demo
 
 Start the backend:
@@ -69,9 +87,8 @@ cd frontend
 npm run dev
 ```
 
-Open `http://localhost:3000`, submit `customer_123` and `US`, open the returned
-verification URL, then use the result and audit buttons after completing hosted
-KYC.
+Open `http://localhost:3000` and use the AI Payment Agent chat. The old manual
+KYC tool demo is not shown on the homepage.
 
 ## Environment
 
